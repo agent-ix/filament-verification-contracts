@@ -3,7 +3,7 @@ id: FR-001
 title: "Canonicalize Encode values through the authoritative JCS encoder"
 type: FR
 relationships:
-  - target: ix://agent-ix/quire-canonical
+  - target: ix://agent-ix/filament-canonical
     type: uses
 ---
 # FR-001: Canonicalize Encode values through the authoritative JCS encoder
@@ -11,7 +11,7 @@ relationships:
 ## Description
 
 When a caller invokes a public `jcs_*` helper, QVC SHALL encode its input
-through quire-canonical's `Encode` contract.
+through filament-canonical's `Encode` contract.
 
 This is the proposed QSL-693 route (b), replacing the public arbitrary
 Serialize contract. It deliberately narrows admissible Rust types and adopts
@@ -25,14 +25,14 @@ preserving the old encoder's behavior.
 The proposed public signatures are:
 
 ```rust
-pub fn jcs_canonicalize<T: quire_canonical::Encode + ?Sized>(
+pub fn jcs_canonicalize<T: filament_canonical::Encode + ?Sized>(
     value: &T,
 ) -> Result<Vec<u8>, VerificationError>;
-pub fn jcs_equal<L: quire_canonical::Encode + ?Sized,
-                 R: quire_canonical::Encode + ?Sized>(
+pub fn jcs_equal<L: filament_canonical::Encode + ?Sized,
+                 R: filament_canonical::Encode + ?Sized>(
     left: &L, right: &R,
 ) -> Result<bool, VerificationError>;
-pub fn jcs_sha256<T: quire_canonical::Encode + ?Sized>(
+pub fn jcs_sha256<T: filament_canonical::Encode + ?Sized>(
     value: &T,
 ) -> Result<String, VerificationError>;
 ```
@@ -51,7 +51,7 @@ byte vector, equality result, or digest.
 
 ## Behavior
 
-1. QVC SHALL obtain canonical bytes from `quire_canonical::to_vec`.
+1. QVC SHALL obtain canonical bytes from `filament_canonical::to_vec`.
 2. QVC SHALL pass `Limits::new(u64::MAX)` to the authoritative encoder.
    This supplies no new QVC policy ceiling. Canonical's documented object
    buffer representation bound, allocation failures, and other authoritative
@@ -73,8 +73,8 @@ byte vector, equality result, or digest.
     fallback, serde_json bridge, or canonical API re-export is introduced.
 
 Canonical encoding and refusal policy belongs to the
-[authoritative public contract](https://github.com/agent-ix/quire-canonical/blob/main/src/lib.rs)
-and its [serde member-name mapping](https://github.com/agent-ix/quire-canonical/blob/main/src/encoder.rs).
+[authoritative public contract](https://github.com/agent-ix/filament-canonical/blob/main/src/lib.rs)
+and its [serde member-name mapping](https://github.com/agent-ix/filament-canonical/blob/main/src/encoder.rs).
 QVC delegates to that policy rather than defining its own duplicate-name,
 nonfinite, integer, or map-key rules. The independent vectors below verify
 the observable consumer consequences of this delegation.
@@ -235,9 +235,9 @@ promise by the narrowed bound.
 
 ## Dependencies
 
-- The [quire-canonical Encode API](https://github.com/agent-ix/quire-canonical/blob/main/src/lib.rs),
-  [FixedShape contract](https://github.com/agent-ix/quire-canonical/blob/main/src/shape.rs),
-  and [authoritative refusals](https://github.com/agent-ix/quire-canonical/blob/main/src/error.rs)
+- The [filament-canonical Encode API](https://github.com/agent-ix/filament-canonical/blob/main/src/lib.rs),
+  [FixedShape contract](https://github.com/agent-ix/filament-canonical/blob/main/src/shape.rs),
+  and [authoritative refusals](https://github.com/agent-ix/filament-canonical/blob/main/src/error.rs)
   own canonical encoding policy.
 - [NFR-001](../non-functional/NFR-001-jcs-depth-safety.md) constrains traversal safety.
 - QSL-693 independent spec review precedes the IR-566 implementation.

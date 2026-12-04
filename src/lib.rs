@@ -18,8 +18,8 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
+use filament_canonical::{Encode, Limits};
 use jsonschema::{Draft, Registry, Validator};
-use quire_canonical::{Encode, Limits};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
@@ -581,8 +581,8 @@ pub const fn input_kinds() -> &'static [&'static str] {
 ///
 /// Trace: FR-001-AC-1
 ///
-/// Inputs implement [`quire_canonical::Encode`]: fixed-depth Serde types derive
-/// [`quire_canonical::FixedShape`], while dynamic-depth values use iterative
+/// Inputs implement [`filament_canonical::Encode`]: fixed-depth Serde types derive
+/// [`filament_canonical::FixedShape`], while dynamic-depth values use iterative
 /// encoding. `serde::Serialize` alone does not qualify. Ingestion limits are
 /// separate; these helpers add no depth, array-size, or input-byte policy cap.
 ///
@@ -605,9 +605,9 @@ pub const fn input_kinds() -> &'static [&'static str] {
 /// Genuine fixed-depth DTOs and Encode-bound wrappers remain admissible:
 ///
 /// ```
-/// #[derive(serde::Serialize, quire_canonical::FixedShape)]
+/// #[derive(serde::Serialize, filament_canonical::FixedShape)]
 /// struct Dto { a: u8 }
-/// fn canonical<T: quire_canonical::Encode + ?Sized>(value: &T) -> Vec<u8> {
+/// fn canonical<T: filament_canonical::Encode + ?Sized>(value: &T) -> Vec<u8> {
 ///     filament_verification_contracts::jcs_canonicalize(value).unwrap()
 /// }
 /// assert_eq!(canonical(&Dto { a: 1 }), b"{\"a\":1}");
@@ -617,7 +617,7 @@ pub const fn input_kinds() -> &'static [&'static str] {
 /// # Errors
 /// Returns `canonicalization_failed` when serialization is outside the JCS domain.
 pub fn jcs_canonicalize<T: Encode + ?Sized>(value: &T) -> Result<Vec<u8>, VerificationError> {
-    quire_canonical::to_vec(value, Limits::new(u64::MAX)).map_err(|error| {
+    filament_canonical::to_vec(value, Limits::new(u64::MAX)).map_err(|error| {
         VerificationError::new(
             VerificationErrorCode::CanonicalizationFailed,
             error.to_string(),
