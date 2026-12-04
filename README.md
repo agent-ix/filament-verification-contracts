@@ -79,13 +79,13 @@ The unmodified record validates into `PublicContract::ToolCapability`
 ## Canonicalization inputs
 
 The `jcs_canonicalize`, `jcs_equal`, and `jcs_sha256` helpers accept
-`quire_canonical::Encode + ?Sized`. This replaces the earlier `Serialize`
+`filament_canonical::Encode + ?Sized`. This replaces the earlier `Serialize`
 bound. Existing `serde_json::Value` callers use the authoritative iterative
-Value encoder. Fixed-depth DTOs derive `quire_canonical::FixedShape`; generic
+Value encoder. Fixed-depth DTOs derive `filament_canonical::FixedShape`; generic
 wrappers require `Encode`. Recursive values need an explicit-stack `Encode`
 implementation, with no blanket `FixedShape` wrapper or JSON conversion. This
-crate does not re-export quire-canonical: a caller that derives `FixedShape` or
-implements `Encode` needs its own direct quire-canonical dependency.
+crate does not re-export filament-canonical: a caller that derives `FixedShape` or
+implements `Encode` needs its own direct filament-canonical dependency.
 
 The helpers delegate to the authoritative encoder and return
 `canonicalization_failed` for its refusals. This corrects duplicate-name
@@ -108,7 +108,7 @@ and [depth safety requirement](spec/non-functional/NFR-001-jcs-depth-safety.md).
 | `validate_contract(value)` | Validate against the draft 2020-12 schema and decode into `PublicContract`, one of the five contracts. |
 | `validate_schema_definition(name, value)` | Validate against one named definition in the same schema; an unknown name is `unknown_schema_definition`. |
 | `validate_plan_value(value)`, `validate_plan_graph(plan)` | Check a verification plan: duplicate ids, missing dependencies and cycles. |
-| `jcs_canonicalize(value)` | The RFC 8785 bytes of any `quire_canonical::Encode` value. |
+| `jcs_canonicalize(value)` | The RFC 8785 bytes of any `filament_canonical::Encode` value. |
 | `jcs_equal(left, right)` | Whether two values have the same canonical bytes. |
 | `jcs_sha256(value)` | `sha256-jcs:` followed by the SHA-256 of the canonical bytes. |
 | `contract_version()`, `input_kinds()` | The schema's version string (`filament-verification/e02-draft-2`) and its five input kinds: state, relational, trace, fault, manual. |
@@ -143,10 +143,10 @@ and for the schema definitions that only `filament-verification` uses.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/ecosystem-dark.svg">
-  <img alt="The Filament repositories. The main chain runs from the standard, filament-specification, to the compiler, filament-spec-language, then filament-contract-ir, filament-contract-codegen and filament-contract-runtime. filament-spec-language also feeds filament-protocol, and filament-contract-ir feeds filament-analyze. filament-observation feeds filament-protocol and filament-mltl. Above the chain, filament-driver runs it, filament-integration tests it and filament-verification plans verification. Below it, shared libraries used throughout: filament-eval, filament-exact, filament-semantic-value, filament-walk, quire-canonical and filament-verification-contracts." src="docs/images/ecosystem-light.svg">
+  <img alt="The Filament repositories. The main chain runs from the standard, filament-specification, to the compiler, filament-spec-language, then filament-contract-ir, filament-contract-codegen and filament-contract-runtime. filament-spec-language also feeds filament-protocol, and filament-contract-ir feeds filament-analyze. filament-observation feeds filament-protocol and filament-mltl. Above the chain, filament-driver runs it, filament-integration tests it and filament-verification plans verification. Below it, shared libraries used throughout: filament-eval, filament-exact, filament-semantic-value, filament-walk, filament-canonical and filament-verification-contracts." src="docs/images/ecosystem-light.svg">
 </picture>
 
-Its only dependency from the Quire family is [quire-canonical](https://github.com/agent-ix/quire-canonical),
+Its only dependency from the Filament family is [filament-canonical](https://github.com/agent-ix/filament-canonical),
 the authoritative JCS encoder (its other
 dependencies are `regress`, `serde`, `serde_json`, `sha2`, `time`,
 `jsonschema`, `thiserror` and the build-time code generator `typify`). The

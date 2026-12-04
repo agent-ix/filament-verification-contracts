@@ -10,7 +10,7 @@ use filament_verification_contracts::{
     jcs_equal, jcs_sha256, parse_bounded_json, validate_resource_envelope,
 };
 use ix_trace_rs::trace;
-use quire_canonical::{Encode, Error, FixedShape, Limits, Sink, Writer, drop_value, read};
+use filament_canonical::{Encode, Error, FixedShape, Limits, Sink, Writer, drop_value, read};
 use serde_json::{Value, json};
 
 struct ArrayChain {
@@ -227,11 +227,11 @@ fn deep_object_chain_uses_authoritative_output_byte_accounting() {
     let document = read(&input, bound).unwrap();
     assert_eq!(jcs_canonicalize(&document).unwrap(), input);
     assert_eq!(
-        quire_canonical::to_vec(&document, Limits::new(bound)).unwrap(),
+        filament_canonical::to_vec(&document, Limits::new(bound)).unwrap(),
         input
     );
     assert!(matches!(
-        quire_canonical::to_vec(&document, Limits::new(bound - 1)),
+        filament_canonical::to_vec(&document, Limits::new(bound - 1)),
         Err(Error::Limit(_))
     ));
 }

@@ -5,7 +5,7 @@ org: agent-ix
 component_type: rust-lib
 implementation_language: rust
 relationships:
-  - target: ix://agent-ix/quire-canonical
+  - target: ix://agent-ix/filament-canonical
     type: uses
 ---
 # Master Requirements Specification
@@ -13,7 +13,7 @@ relationships:
 ## Purpose
 
 This specification proposes QSL-693 route (b): narrow QVC's public `jcs_*`
-inputs from arbitrary `serde::Serialize` to `quire_canonical::Encode`.
+inputs from arbitrary `serde::Serialize` to `filament_canonical::Encode`.
 It defines the contract to review before IR-566 implementation. The artifacts
 and worked vectors are prospective; structural validation is not a runtime
 PASS or independent spec-review verdict.
@@ -31,12 +31,12 @@ Serialize-only inputs; preservation of the authoritative depth discipline.
 New canonical encoders or an arbitrary Serialize adapter; changes to JSON
 ingestion limits, schemas, shared-reference packet content, operation catalog
 content, digest preimages, and the separate raw JSON reader. This proposal
-does not change quire-canonical's public contract or weaken its fixed-depth
+does not change filament-canonical's public contract or weaken its fixed-depth
 serde restriction.
 
 ## System Overview
 
-QVC delegates canonicalization to quire-canonical. Its `Encode` sources are
+QVC delegates canonicalization to filament-canonical. Its `Encode` sources are
 genuine fixed-depth serde types, iterative `Document`/`NodeRef`, iterative
 `serde_json::Value`, and consumer-owned explicit-stack event sources.
 Arbitrary `Serialize` alone provides no bound on caller-controlled recursive
@@ -58,7 +58,7 @@ never from a manually maintained matrix.
 The proposed signatures require `Encode` instead of `Serialize`. This is a
 source break for any Serialize-only downstream struct, custom serializer, or
 generic function bounded only by Serialize. Existing callers with `Value`
-remain admissible through quire-canonical's Value feature. A fixed-depth
+remain admissible through filament-canonical's Value feature. A fixed-depth
 struct needs a genuine `FixedShape` derivation; a value containing recursive
 data needs iterative `Encode`. A generic caller must require `Encode` or
 make an explicit typed conversion that preserves its input semantics.
@@ -90,7 +90,7 @@ contains neither production code nor an assertion that those checks passed.
 
 - [QSL-693](https://linear.app/agent-ix/issue/QSL-693)
 - [IR-566](https://linear.app/agent-ix/issue/IR-566)
-- [quire-canonical public API](https://github.com/agent-ix/quire-canonical/blob/main/src/lib.rs)
-- [FixedShape contract](https://github.com/agent-ix/quire-canonical/blob/main/src/shape.rs)
+- [filament-canonical public API](https://github.com/agent-ix/filament-canonical/blob/main/src/lib.rs)
+- [FixedShape contract](https://github.com/agent-ix/filament-canonical/blob/main/src/shape.rs)
 - [FSL depth capabilities](ix://agent-ix/filament-spec-language/FR-259)
 - [FSL depth architecture](ix://agent-ix/filament-spec-language/ADR-030)

@@ -16,7 +16,7 @@
       "label": "filament-verification-contracts owns five shared vocabularies: the five public verification contracts with their error codes, bounded JSON intake, RFC 8785 identity, the shared-reference packet and the checked-operation catalog. The filament-verification re-exports all of it, filament-protocol uses the contracts directly, filament-contract-ir reads the catalog, and the packet is a temporary copy from filament-specification.",
       "items": [
         {"k":"rect","at":[310,0,340,366],"role":"faint","fill":false,"rx":8},
-        {"k":"text","at":[322,20],"text":"QUIRE-VERIFICATION-CONTRACTS","role":"muted","size":12},
+        {"k":"text","at":[322,20],"text":"FILAMENT-VERIFICATION-CONTRACTS","role":"muted","size":12},
         {"k":"box","at":[330,34,300,56],"role":"model","title":"E02 contracts","subs":["5 wire types · error codes"]},
         {"k":"box","at":[330,100,300,56],"role":"model","title":"bounded JSON","subs":["{max_mib} MiB · depth {max_depth} · {max_items_k}k items"]},
         {"k":"box","at":[330,166,300,56],"role":"model","title":"RFC 8785 identity","subs":["canonical bytes · sha256-jcs"]},
