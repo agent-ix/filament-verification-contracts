@@ -5,11 +5,11 @@
 
 use std::collections::BTreeMap;
 
+use filament_canonical::{Encode, FixedShape, nest};
 use filament_verification_contracts::{
     VerificationErrorCode, jcs_canonicalize, jcs_equal, jcs_sha256,
 };
 use ix_trace_rs::trace;
-use filament_canonical::{Encode, FixedShape, nest};
 use serde::Serialize;
 use serde::ser::{SerializeMap, Serializer};
 use serde_json::{Value, json};

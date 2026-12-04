@@ -18,8 +18,8 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use jsonschema::{Draft, Registry, Validator};
 use filament_canonical::{Encode, Limits};
+use jsonschema::{Draft, Registry, Validator};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use thiserror::Error;
