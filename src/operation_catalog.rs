@@ -278,9 +278,15 @@ mod tests {
     }
 
     /// Protocol step identity reads (FR-828): the `step_identity` family is an
-    /// `any_value` member and no other group's, and `filament.op.step_identity.project`
+    /// `any_value` and `any_term` member and no other group's, and
+    /// `filament.op.step_identity.project`
     /// reads a `delivery`'s `message` or `index` by name alone through its own member
-    /// kind, never through `field`.
+    /// kind, never through `field`. The project entry carries no constraint: FR-322 says
+    /// the member "resolves by that name alone, with no declaration lookup", so `member_of`
+    /// (a declaration lookup) does not apply, and the reader checks that operand 0 is a
+    /// `delivery` and the name is `message` or `index`. `filament.op.step_identity.eq` and
+    /// `.ne` compare two operands of one identity type (FR-322-AC-481).
+    #[trace("FR-322-AC-481")]
     #[trace("FR-322-AC-482")]
     #[test]
     fn step_identity_family_and_project_operation_are_catalogued() {
@@ -323,10 +329,36 @@ mod tests {
                 "laws": [],
                 "mode": null,
                 "member": "step_identity_component",
-                "constraints": [{"kind": "member_of", "operands": [0], "family": null}],
+                "constraints": [],
                 "leaves": null
             })
         );
+        for identity in [
+            "filament.op.step_identity.eq",
+            "filament.op.step_identity.ne",
+        ] {
+            let entry = catalog["operations"]
+                .as_array()
+                .expect("operations array")
+                .iter()
+                .find(|entry| entry["identity"] == identity)
+                .unwrap_or_else(|| panic!("operation `{identity}` is declared"));
+            assert_eq!(
+                *entry,
+                json!({
+                    "identity": identity,
+                    "operator": "binary",
+                    "operands": ["step_identity", "step_identity"],
+                    "rest": null,
+                    "result": "boolean",
+                    "laws": [],
+                    "mode": null,
+                    "member": null,
+                    "constraints": [{"kind": "same_type", "operands": [0, 1], "family": null}],
+                    "leaves": null
+                })
+            );
+        }
     }
 
     /// Clock-place references are a native scalar family with one place-reference
