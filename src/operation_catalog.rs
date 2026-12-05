@@ -479,15 +479,18 @@ mod tests {
         assert!(strings(&catalog["families"]).contains(&"step_identity".to_owned()));
         assert!(strings(&catalog["groups"]["any_value"]).contains(&"step_identity".to_owned()));
         assert!(strings(&catalog["groups"]["any_term"]).contains(&"step_identity".to_owned()));
-        for group in ["field_owner", "structural_kind", "exact_numeric", "collection_kind"] {
+        for group in [
+            "field_owner",
+            "structural_kind",
+            "exact_numeric",
+            "collection_kind",
+        ] {
             assert!(
                 !strings(&catalog["groups"][group]).contains(&"step_identity".to_owned()),
                 "`step_identity` is in no group but `any_value` and `any_term`: `{group}`"
             );
         }
-        assert!(
-            strings(&catalog["member_kinds"]).contains(&"step_identity_component".to_owned())
-        );
+        assert!(strings(&catalog["member_kinds"]).contains(&"step_identity_component".to_owned()));
 
         let project = operation("filament.op.step_identity.project");
         assert_eq!(project["operator"], "query");
@@ -503,7 +506,10 @@ mod tests {
             operation("filament.op.record.project")["operands"],
             json!(["field_owner"])
         );
-        for identity in ["filament.op.step_identity.eq", "filament.op.step_identity.ne"] {
+        for identity in [
+            "filament.op.step_identity.eq",
+            "filament.op.step_identity.ne",
+        ] {
             let entry = operation(identity);
             assert_eq!(entry["operands"], json!(["step_identity", "step_identity"]));
             assert_eq!(entry["result"], "boolean");
