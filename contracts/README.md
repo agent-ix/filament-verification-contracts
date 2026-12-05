@@ -50,6 +50,16 @@ over the raw file, and deliberately publishes nothing parsed: the reader that
 decides what the catalog admits lives in `filament-contract-ir`, and a second parse
 here would be a second definition of one closed vocabulary.
 
+The catalog admits protocol step identities (FR-322 "Protocol step identity reads") through
+the `step_identity` family, `filament.op.step_identity.project` and the `filament.op.step_identity.eq`
+and `.ne` identities. `filament.op.step_identity.project` reads a `Delivery`: member `index` has
+type `Integer` and member `message` has the `Message` identity type. FSL's
+`ProtocolForm::StepIdentityType` is the node form that types the operand and the `message`
+result. This catalog owns the operation and the family; FSL consumes them from here and
+keeps no copy. The reader in `filament-contract-ir` resolves the member by name against the
+identity kind of operand 0, so `filament.op.record.project` (operand group `field_owner`)
+never admits a `Delivery`.
+
 `cargo test` exercises `validate_contract`, `parse_bounded_json`,
 `validate_resource_envelope`, RFC 8785 JCS canonicalization, and the
 shared-reference schema validation directly.

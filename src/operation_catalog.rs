@@ -442,6 +442,74 @@ mod tests {
             serde_json::json!(["field_owner"])
         );
     }
+    /// The protocol step identity operations of FR-322 "Protocol step identity reads": the
+    /// `step_identity` family and the `filament.op.step_identity.project` read behind a
+    /// `Delivery` projection (`index` is an `Integer`, `message` is the `Message` identity
+    /// type), with its `eq` and `ne`.
+    ///
+    /// `filament.op.step_identity.project` is the catalog side of FSL's
+    /// `ProtocolForm::StepIdentityType`: that node form types the operand and the
+    /// `message` result, the catalog admits the operation and its `step_identity` family.
+    /// The catalog does not name the two members or their result types; those depend on
+    /// the identity kind of operand 0 and are checked by the reader.
+    #[trace("FR-322-AC-482")]
+    #[test]
+    fn the_embedded_document_admits_the_step_identity_projection() {
+        use serde_json::json;
+
+        let catalog = catalog();
+        let strings = |value: &Value| -> Vec<String> {
+            value
+                .as_array()
+                .expect("an array")
+                .iter()
+                .map(|item| item.as_str().expect("a string").to_owned())
+                .collect()
+        };
+        let operation = |identity: &str| -> Value {
+            catalog["operations"]
+                .as_array()
+                .expect("operations array")
+                .iter()
+                .find(|entry| entry["identity"] == identity)
+                .unwrap_or_else(|| panic!("operation `{identity}` is declared"))
+                .clone()
+        };
+
+        assert!(strings(&catalog["families"]).contains(&"step_identity".to_owned()));
+        assert!(strings(&catalog["groups"]["any_value"]).contains(&"step_identity".to_owned()));
+        assert!(strings(&catalog["groups"]["any_term"]).contains(&"step_identity".to_owned()));
+        for group in ["field_owner", "structural_kind", "exact_numeric", "collection_kind"] {
+            assert!(
+                !strings(&catalog["groups"][group]).contains(&"step_identity".to_owned()),
+                "`step_identity` is in no group but `any_value` and `any_term`: `{group}`"
+            );
+        }
+        assert!(
+            strings(&catalog["member_kinds"]).contains(&"step_identity_component".to_owned())
+        );
+
+        let project = operation("filament.op.step_identity.project");
+        assert_eq!(project["operator"], "query");
+        assert_eq!(project["operands"], json!(["step_identity"]));
+        assert_eq!(project["result"], "member");
+        assert_eq!(project["member"], "step_identity_component");
+        assert_eq!(
+            project["constraints"],
+            json!([{"kind": "member_of", "operands": [0], "family": null}])
+        );
+        // A Delivery is not a record: the record projection must not admit it.
+        assert_eq!(
+            operation("filament.op.record.project")["operands"],
+            json!(["field_owner"])
+        );
+        for identity in ["filament.op.step_identity.eq", "filament.op.step_identity.ne"] {
+            let entry = operation(identity);
+            assert_eq!(entry["operands"], json!(["step_identity", "step_identity"]));
+            assert_eq!(entry["result"], "boolean");
+        }
+    }
+
     /// The temporal operations of QSpec FR-370 and the union `case` of FR-440, with
     /// the families and groups they use.
     /// Trace: FR-370-AC-14.
