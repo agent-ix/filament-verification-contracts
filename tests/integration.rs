@@ -139,6 +139,19 @@ fn every_verification_error_code_round_trips_through_its_stable_string() {
     }
 }
 
+#[trace("FR-002-AC-7")]
+#[test]
+fn wrong_artifact_role_has_a_stable_wire_code() {
+    let role_error = VerificationErrorCode::WrongArtifactRole;
+    assert!(VerificationErrorCode::all().contains(&role_error));
+    assert_eq!(role_error.as_str(), "wrong_artifact_role");
+    assert_eq!(role_error.to_string(), "wrong_artifact_role");
+    assert_eq!(
+        VerificationErrorCode::from_code("wrong_artifact_role"),
+        Some(role_error)
+    );
+}
+
 /// `SharedArtifactEnvelope.value` is a `$ref` into Specification's
 /// `urn:ix:shared-reference:2-draft` schema, resolved at build time (typify codegen, via
 /// `wire::SharedArtifactEnvelope`) and independently at runtime through the

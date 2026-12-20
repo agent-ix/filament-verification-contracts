@@ -102,6 +102,8 @@ pub enum VerificationErrorCode {
     UnknownRequiredFeature,
     /// Shared-reference bytes are malformed or outside the selected wire schema.
     InvalidWire,
+    /// A shared reference has a different role from the strict reader's selection.
+    WrongArtifactRole,
     /// A valid reference does not match the locally selected identity or content.
     IdentityMismatch,
     /// One immutable reference identity names conflicting content in an input set.
@@ -179,6 +181,7 @@ pub enum VerificationErrorCode {
 impl VerificationErrorCode {
     /// Returns the stable wire code.
     #[must_use]
+    #[implements("FR-002-AC-7")]
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::InvalidInput => "invalid_input",
@@ -205,6 +208,7 @@ impl VerificationErrorCode {
             Self::UnsupportedReferenceVersion => "unsupported_reference_version",
             Self::UnknownRequiredFeature => "unknown_required_feature",
             Self::InvalidWire => "invalid_wire",
+            Self::WrongArtifactRole => "wrong_artifact_role",
             Self::IdentityMismatch => "identity_mismatch",
             Self::IdentityContentConflict => "identity_content_conflict",
             Self::Stale => "stale",
@@ -248,6 +252,7 @@ impl VerificationErrorCode {
 
     /// Returns every stable error code.
     #[must_use]
+    #[implements("FR-002-AC-7")]
     pub const fn all() -> &'static [Self] {
         &[
             Self::InvalidInput,
@@ -274,6 +279,7 @@ impl VerificationErrorCode {
             Self::UnsupportedReferenceVersion,
             Self::UnknownRequiredFeature,
             Self::InvalidWire,
+            Self::WrongArtifactRole,
             Self::IdentityMismatch,
             Self::IdentityContentConflict,
             Self::Stale,
@@ -755,6 +761,7 @@ fn decode<T: serde::de::DeserializeOwned>(value: Value) -> Result<T, Verificatio
     })
 }
 
+#[implements("FR-002-AC-6")]
 fn contract_schema() -> Result<&'static Value, VerificationError> {
     match CONTRACT_SCHEMA
         .get_or_init(|| serde_json::from_slice(E02_SCHEMA_BYTES).map_err(|error| error.to_string()))
@@ -767,6 +774,7 @@ fn contract_schema() -> Result<&'static Value, VerificationError> {
     }
 }
 
+#[implements("FR-002-AC-6")]
 fn contract_validator() -> Result<&'static Validator, VerificationError> {
     match CONTRACT_VALIDATOR.get_or_init(|| {
         let schema: Value =

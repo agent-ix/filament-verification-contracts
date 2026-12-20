@@ -35,7 +35,9 @@ The draft-1 wire module and validator, both local schema copies, and all
 fourteen fixture constants were removed. Read the current schema directly
 with `filament_specification::published_file("proposals/shared-reference-2-draft/schema.json")`.
 Verification owns duplicate-key detection, selected registries, semantic
-projection and evidence binding.
+projection and evidence binding. Its strict reader reports a mismatched
+selected role as `wrong_artifact_role` using the shared Contracts error
+vocabulary. An exact-role E02 schema failure reports `schema_violation`.
 
 The provider publishes the eleven remaining fixture files under
 `proposals/shared-reference-2-draft/fixtures/`.

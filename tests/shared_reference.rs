@@ -225,7 +225,7 @@ fn e02_named_definitions_select_roles_with_the_offline_registry() {
     assert_eq!(error.code(), VerificationErrorCode::SchemaViolation);
 }
 
-#[trace("FR-002-AC-1")]
+#[trace("FR-002-AC-6")]
 #[test]
 fn e02_byte_export_is_the_exact_authored_schema() {
     assert_eq!(
