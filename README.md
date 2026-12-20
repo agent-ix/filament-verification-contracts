@@ -17,12 +17,12 @@ error code and does not panic.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.svg">
-  <img alt="filament-verification-contracts owns five shared vocabularies: the five public verification contracts with their error codes, bounded JSON intake, RFC 8785 identity, the shared-reference packet and the checked-operation catalog. The filament-verification re-exports all of it, filament-protocol uses the contracts directly, filament-contract-ir reads the catalog, and the packet is a temporary copy from filament-specification." src="docs/images/hero-light.svg">
+  <img alt="filament-verification-contracts defines E02 and the operation catalog. It provides bounded JSON intake, RFC 8785 identity and shared-reference validation from the public filament-specification schema. Verification re-exports the contracts, Protocol uses them directly and Contract IR reads the catalog." src="docs/images/hero-light.svg">
 </picture>
 
-> **Status: public prerelease.** The crate is version 0.2.1 and is not
-> published to a registry. The contract schema is a draft (`e02-draft-2`), so
-> expect breaking changes.
+> **Status:** Public prerelease distributed through Git. The 0.3 release
+> requires Specification's current shared-reference shape at the E02
+> boundary. See the [migration and fixture dispositions](contracts/README.md).
 
 ## Overview
 
@@ -114,7 +114,8 @@ and [depth safety requirement](spec/non-functional/NFR-001-jcs-depth-safety.md).
 | `contract_version()`, `input_kinds()` | The schema's version string (`filament-verification/e02-draft-2`) and its five input kinds: state, relational, trace, fault, manual. |
 | `VerificationErrorCode`, `VerificationError` | Stable snake_case codes (`as_str`, `from_code`, `all`) plus optional key/value context. |
 | `wire` | Rust types generated from the schema at build time. |
-| `shared_reference` | The shared-reference packet: `validate_shared_reference_v1` / `_v2`, generated `wire_v1` / `wire_v2` types and the fourteen `fixtures`. |
+| `E02_SCHEMA_BYTES` | The exact authored E02 JSON Schema bytes used by the validator. |
+| `shared_reference` | `validate_shared_reference_v2` and the generated `wire_v2` Rust types for the current Specification schema. |
 | `operation_catalog` | The checked-operation catalog bytes, version and SHA-256. |
 
 ### Limits
@@ -130,14 +131,13 @@ and [depth safety requirement](spec/non-functional/NFR-001-jcs-depth-safety.md).
 | File | What it is |
 | --- | --- |
 | `contracts/e02-draft-2.schema.json` | The authoritative definition of the five public contracts. The build generates the `wire` types from it and `validate_contract` compiles it at runtime. |
-| `contracts/shared-reference-1-draft.schema.json`, `contracts/shared-reference-2-draft/schema.json`, `fixtures/shared-reference-2-draft/` | The shared-reference packet: two schemas and fourteen fixtures, a data-only copy of what `filament-specification` defines. It is temporary and is deleted here once its source has a public home. |
 | `contracts/checked-operation-catalog-v1.json` | The closed `filament.checked-operation-catalog/v1` vocabulary of checked operations, operand families, result forms and constraints. This crate is its only home. |
 
 The catalog is published as raw bytes. The reader that decides what the catalog
 admits lives in `filament-contract-ir`, so a second parse here would define the
 vocabulary twice. See
-[`contracts/README.md`](contracts/README.md) for the packet's scope and expiry,
-and for the schema definitions that only `filament-verification` uses.
+[`contracts/README.md`](contracts/README.md) for current shared-reference
+access and the schema definitions that `filament-verification` uses.
 
 ## The Filament ecosystem
 
@@ -146,10 +146,10 @@ and for the schema definitions that only `filament-verification` uses.
   <img alt="The Filament repositories. The main chain runs from the standard, filament-specification, to the compiler, filament-spec-language, then filament-contract-ir, filament-contract-codegen and filament-contract-runtime. filament-spec-language also feeds filament-protocol, and filament-contract-ir feeds filament-analyze. filament-observation feeds filament-protocol and filament-mltl. Above the chain, filament-driver runs it, filament-integration tests it and filament-verification plans verification. Below it, shared libraries used throughout: filament-eval, filament-exact, filament-semantic-value, filament-walk, filament-canonical and filament-verification-contracts." src="docs/images/ecosystem-light.svg">
 </picture>
 
-Its only dependency from the Filament family is [filament-canonical](https://github.com/agent-ix/filament-canonical),
-the authoritative JCS encoder (its other
-dependencies are `regress`, `serde`, `serde_json`, `sha2`, `time`,
-`jsonschema`, `thiserror` and the build-time code generator `typify`). The
+Its Filament dependencies are the authoritative JCS encoder
+[filament-canonical](https://github.com/agent-ix/filament-canonical) and the
+public shared-reference schema provider
+[filament-specification](https://github.com/agent-ix/filament-specification). The
 `filament-verification` depends on it and re-exports it, `filament-protocol`
 depends on it directly,
 [filament-contract-ir](https://github.com/agent-ix/filament-contract-ir) reads the
@@ -167,7 +167,7 @@ make ci          # fmt-check, clippy -D warnings, tests, cargo-deny, unsafe-comm
 ```
 
 The tests are `tests/integration.rs` (contracts, limits, JCS, error codes) and
-`tests/shared_reference.rs` (the packet's schemas and fixtures).
+`tests/shared_reference.rs` (provider-derived shared-reference and E02 routes).
 
 ## Contributing
 
