@@ -189,8 +189,8 @@ dependencies = [
 
 [[package]]
 name = "filament-specification-qualification"
-version = "0.2.0"
-source = "git+https://github.com/agent-ix/filament-specification?tag=v0.2.0#fcbb821da6b19fcc181dadbbfc1893f182d33185"
+version = "0.2.1"
+source = "git+https://github.com/agent-ix/filament-specification?tag=v0.2.1#e4077f7ef6e6be9a0a699b48b6ad5c41a78c61e0"
 dependencies = [
  "ix-trace-rs",
  "serde_json",
@@ -198,7 +198,7 @@ dependencies = [
 
 [[package]]
 name = "filament-verification-contracts"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "filament-canonical",
  "filament-specification-qualification",
