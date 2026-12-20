@@ -62,11 +62,11 @@ validation returns success or a typed refusal with validation detail.
 
 | ID | Criteria | Verification |
 | --- | --- | --- |
-| FR-002-AC-1 | Standalone code generation, E02 code generation and the offline registry consume the same provider schema bytes. Both dependency kinds resolve to the same provider package. The Contracts source tree contains neither shared-reference schema files nor the former fixture packet. | Test |
-| FR-002-AC-2 | Generated standalone and E02 references round trip explicit null language, null profile and an empty feature array. Both generated paths and the public E02 validator reject omitted required nullable members. | Test |
+| FR-002-AC-1 | Standalone code generation, E02 code generation and the offline registry consume bytes equal to the exact provider schema. The build and runtime dependencies resolve to the same provider package identity. | Test |
+| FR-002-AC-2 | The standalone ArtifactRef and SemanticRef types and E02 artifact-envelope type round trip explicit null language, null profile and an empty feature array. Each generated type rejects omission of each required nullable member at its own reference positions. The public E02 validator also rejects each omission in populated roots. | Test |
 | FR-002-AC-3 | Populated E02 roots and named definitions validate through the offline registry. A substituted nonempty role passes the base ArtifactRef shape and is refused at an E02 use site selecting a distinct role. | Test |
 | FR-002-AC-4 | Former current-selector five-member, revision-bearing or digest-bearing references refuse in standalone and E02 structural validation. Draft-1 envelope forms refuse at the standalone boundary. | Test |
-| FR-002-AC-5 | The breaking release removes the draft-1 Rust surface and former fixture exports and identifies the current access paths. | Inspection |
+| FR-002-AC-5 | Inspection of the source diff and released package confirms removal of the shared-reference schema copies and former fixture packet. Inspection of the public API confirms removal of the draft-1 Rust surface and former fixture exports and identifies the current access paths. | Inspection |
 
 ## Dependencies
 
