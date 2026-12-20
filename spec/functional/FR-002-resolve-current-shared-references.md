@@ -1,0 +1,74 @@
+---
+id: FR-002
+title: "Resolve the current shared-reference schema from Specification"
+type: FR
+relationships:
+  - target: ix://agent-ix/filament-specification/FR-014
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-493
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-494
+    type: depends_on
+  - target: ix://agent-ix/filament-specification/FR-660
+    type: depends_on
+---
+# FR-002: Resolve the current shared-reference schema from Specification
+
+## Description
+
+When Contracts generates or validates a shared reference, it SHALL resolve
+the current structural schema from the public Specification package.
+
+## Inputs
+
+The released `filament-specification-qualification` package exposes
+`proposals/shared-reference-2-draft/schema.json` via `published_file`.
+Contracts also reads its authored E02 schema and receives decoded values for
+standalone, E02 root or named E02 definition validation.
+
+## Outputs
+
+Schema-derived current shared-reference and E02 Rust types. Structural
+validation returns success or a typed refusal with validation detail.
+
+## Behavior
+
+- Contracts SHALL resolve the provider's exact schema bytes through the same
+  Cargo source for generation and runtime validation. Missing or invalid
+  provider bytes fail the dependent operation.
+- Contracts SHALL resolve the E02 external reference
+  `urn:ix:shared-reference:2-draft#/$defs/ArtifactRef` using that schema.
+  Runtime resolution uses the local registry. E02 retains its five public
+  roots under the `filament-verification/e02-draft-2` selector.
+- Standalone validation SHALL admit only `ix.shared-reference/2-draft`
+  artifact and semantic envelopes. The E02 shared-artifact boundary SHALL
+  select the artifact kind of envelope. Both use the eight-member
+  `ix.artifact-ref/3-draft` value object from Specification.
+- The base value's `kind` is any nonempty string. When an E02 definition
+  selects an artifact role, its validator SHALL require that exact role.
+- When generated types encode an ArtifactRef or SemanticRef, they SHALL
+  emit explicit null for a required nullable member whose value is null.
+  Generated decoding SHALL reject omitted required nullable members. An
+  empty feature set serializes as an explicit empty array.
+- Structural validation acts on decoded values. The downstream strict
+  reader owns raw duplicate detection before dispatch, supported registries,
+  semantic projection and reference-to-artifact binding.
+- The current release ships one generated shared-reference version and
+  one standalone validator. The former schema files, fixture snapshot
+  and fixture constants retire from Contracts. Consumers obtain fixture
+  data from the defining package.
+
+## Acceptance Criteria
+
+| ID | Criteria | Verification |
+| --- | --- | --- |
+| FR-002-AC-1 | Standalone code generation, E02 code generation and the offline registry consume the same provider schema bytes. Both dependency kinds resolve to the same provider package. The Contracts source tree contains neither shared-reference schema files nor the former fixture packet. | Test |
+| FR-002-AC-2 | Generated standalone and E02 references round trip explicit null language, null profile and an empty feature array. Both generated paths and the public E02 validator reject omitted required nullable members. | Test |
+| FR-002-AC-3 | Populated E02 roots and named definitions validate through the offline registry. A substituted nonempty role passes the base ArtifactRef shape and is refused at an E02 use site selecting a distinct role. | Test |
+| FR-002-AC-4 | Former current-selector five-member, revision-bearing or digest-bearing references refuse in standalone and E02 structural validation. Draft-1 envelope forms refuse at the standalone boundary. | Test |
+| FR-002-AC-5 | The breaking release removes the draft-1 Rust surface and former fixture exports and identifies the current access paths. | Inspection |
+
+## Dependencies
+
+- Specification owns [reader selection](ix://agent-ix/filament-specification/FR-014), [ArtifactRef](ix://agent-ix/filament-specification/FR-493), [SemanticRef](ix://agent-ix/filament-specification/FR-494) and [byte publication](ix://agent-ix/filament-specification/FR-660).
+- [IT-001](../integration/IT-001-qualify-provider-schema-consumption.md) checks both generated paths and runtime validation.
