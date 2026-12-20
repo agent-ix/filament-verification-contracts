@@ -7,16 +7,15 @@ implementation_language: rust
 relationships:
   - target: ix://agent-ix/filament-canonical
     type: uses
+  - target: ix://agent-ix/filament-specification
+    type: uses
 ---
 # Master Requirements Specification
 
 ## Purpose
 
-This specification proposes QSL-693 route (b): narrow QVC's public `jcs_*`
-inputs from arbitrary `serde::Serialize` to `filament_canonical::Encode`.
-It defines the contract to review before IR-566 implementation. The artifacts
-and worked vectors are prospective; structural validation is not a runtime
-PASS or independent spec-review verdict.
+This specification defines the public canonicalization interface and the
+structural boundary for current shared references and E02.
 
 ## Scope
 
@@ -25,14 +24,15 @@ PASS or independent spec-review verdict.
 The public canonical bytes, equality, digest, refusal, and input-type contract
 of `jcs_canonicalize`, `jcs_equal`, and `jcs_sha256`; consumer migration from
 Serialize-only inputs; preservation of the authoritative depth discipline.
+Schema generation and structural validation for current shared references,
+including their use in E02.
 
 ### Out of Scope
 
-New canonical encoders or an arbitrary Serialize adapter; changes to JSON
-ingestion limits, schemas, shared-reference packet content, operation catalog
-content, digest preimages, and the separate raw JSON reader. This proposal
-does not change filament-canonical's public contract or weaken its fixed-depth
-serde restriction.
+Canonical encoders, JSON ingestion limits, operation catalog content and
+canonical preimages follow their owning contracts. Specification owns the
+shared-reference schema and fixture data. Verification owns strict raw
+intake and evidence binding.
 
 ## System Overview
 
@@ -42,12 +42,18 @@ genuine fixed-depth serde types, iterative `Document`/`NodeRef`, iterative
 Arbitrary `Serialize` alone provides no bound on caller-controlled recursive
 traversal; an iterative writer does not make that traversal iterative.
 
+Specification publishes the current shared-reference schema. Contracts
+consumes its bytes during Rust generation and offline runtime validation.
+E02 resolves the shared ArtifactRef through that same schema.
+
 ## Requirements Architecture
 
 | Artifact | Responsibility |
 | --- | --- |
 | [FR-001](functional/FR-001-authoritative-jcs-encode-contract.md) | Public narrowed input contract, observable bytes/refusals, migration, and worked vectors |
+| [FR-002](functional/FR-002-resolve-current-shared-references.md) | Shared-reference schema consumption and E02 integration |
 | [NFR-001](non-functional/NFR-001-jcs-depth-safety.md) | Native-stack discipline and independent depth verification |
+| [IT-001](integration/IT-001-qualify-provider-schema-consumption.md) | Provider bytes, offline validation and generated round trips |
 
 These files specify this slice only; they do not claim to backfill the entire
 existing QVC library. Test coverage is derived from criterion trace tags,

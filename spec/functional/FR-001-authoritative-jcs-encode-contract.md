@@ -183,7 +183,7 @@ relevant behavioral oracle; a repository search is not compile evidence.
 | --- | --- |
 | QVC src/lib.rs jcs_equal and jcs_sha256 internal calls | Replace Serialize bounds with the exact proposed Encode bounds; retain left-first refusal and digest preimage |
 | QVC tests/integration.rs canonicalization/equality/digest callers | Value feature admits existing Value calls; replace key-order-only oracle with literal bytes and full literal digest |
-| QVC shared-reference fixtures and public operation catalog | Use original public constants/fixtures as regression inputs; independently verify canonical bytes and existing content identities, without changing fixture/catalog content |
+| Specification shared-reference fixtures and public operation catalog | Read active shared-reference inputs at their defining source and independently check canonical bytes for applicable inputs; retain the catalog regression |
 | Serialize-only fixed-depth DTO and generic Serialize-only callers | Add a genuine FixedShape derivation where every field and serialization override has fixed depth, or require Encode at the generic boundary; the old bound alone must fail compilation |
 | DTO/custom serializer containing recursive Value or recursive fields | Implement explicit-stack Encode; never add a fake FixedShape depth or blanket wrapper |
 | Existing public IR checked-package wire types | Keep their authoritative FixedShape/iterative Encode split; IR-533 is not proof that every arbitrary QVC Serialize caller qualifies |
@@ -211,7 +211,7 @@ FixedShape derive is justified for generated schemas with open JSON fields.
 | FR-001-AC-4 | V-12 returns canonicalization_failed and equality's right operand is not invoked when the left refuses, verified by an invocation counter. | Test |
 | FR-001-AC-5 | V-13 equals the full literal digest; a content change changes it, and neither the prefix bytes nor a length-prefixed domain occur in the hash preimage. | Test |
 | FR-001-AC-6 | Canonicalization succeeds for Value nesting 129, an array with 100001 null items, and a string longer than the separate 16 MiB ingestion ceiling, demonstrating that ingestion policy is not invoked. | Test |
-| FR-001-AC-7 | The public shared-reference fixtures and operation catalog retain independently verified canonical bytes and content identities wherever their inputs are in the authoritative domain; any out-of-domain input is classified as a deliberate refusal correction. | Test |
+| FR-001-AC-7 | Active shared-reference inputs from Specification and the operation catalog retain independently verified canonical bytes wherever their inputs are in the authoritative domain. An out-of-domain input receives the specified canonicalization refusal. Retired references remain historical evidence under their original release. | Test |
 | FR-001-AC-8 | The migration inventory names each live public QVC and affected public IR call site and records its input class, compile outcome, applicable vector outcome, and any deliberate behavior change. | Inspection |
 | FR-001-AC-9 | Production contains one authoritative encoder path and no third-party canonicalizer, copied encoder, serde_json text/Value bridge, fake FixedShape, compatibility fallback, or canonical API re-export. | Inspection |
 

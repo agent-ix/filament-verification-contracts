@@ -2,12 +2,11 @@
 
 `e02-draft-2.schema.json` is the authoritative definition of the five E02
 public contracts (`TechniqueDefinition`, `ToolCapability`, `SelectionPolicy`,
-`VerificationPlan`, `TechniqueResult`). Its artifact envelopes resolve the
-retained shared-reference draft-2 schema rather than restating that schema's
-fields. The Rust build derives wire types and vocabulary constants from those
-two sources. At runtime, `src/lib.rs` compiles the complete draft 2020-12
-schema, including conditional assertions that are not constructive Rust
-types.
+`VerificationPlan`, `TechniqueResult`). Its artifact envelopes resolve
+`urn:ix:shared-reference:2-draft#/$defs/ArtifactRef` through the public
+Specification package. The Rust build and offline validator consume the
+same published shared-reference bytes. `E02_SCHEMA_BYTES` exposes the exact
+authored E02 bytes for consumers that bind E02 evidence.
 
 The same schema file also owns a number of `$defs` used only internally by
 `filament-verification` (for example `QualificationProfile`,
@@ -19,24 +18,42 @@ a named definition in this same schema document. This crate does not
 interpret or depend on their internal semantics — it only owns the schema file
 and the generic by-name validator.
 
-`shared-reference-1-draft.schema.json` and `shared-reference-2-draft/schema.json`,
-and the fourteen fixture files under `fixtures/shared-reference-2-draft/`, are a
-data-only copy of `agent-ix/filament-specification`'s
-`proposals/state-core/schemas/shared-reference-1-draft.schema.json`,
-`proposals/shared-reference-2-draft/schema.json` and
-`proposals/shared-reference-2-draft/fixtures/`. This is the complete retained
-shared-reference packet: both schemas, all fourteen fixtures and both `typify`
-codegens (`build.rs`, `pub mod wire_v1`/`wire_v2` in `src/shared_reference.rs`)
-live in this crate. `filament-verification` holds no copy of any of it and
-re-exports this module unchanged at `contracts::shared_reference`.
+## Shared-reference migration
 
-The packet is a temporary copy retained under
-[VER-50](https://linear.app/agent-ix/issue/VER-50)'s exception. It expires, per
-[VER-51](https://linear.app/agent-ix/issue/VER-51), when "`filament-specification`
-becomes public, or the packet gets a public home" at its definer; the copy is
-then deleted from this crate and replaced by a reference to that source. The
-packet is published here under AGPL-3.0-or-later; the owner ruling of
-2026-09-20 authorizes publication of the draft-2 schema fragment.
+The 0.3 release accepts the current `ix.shared-reference/2-draft` envelope
+and eight-field `ix.artifact-ref/3-draft` value. Current artifacts require
+`language`, `semanticProfile` and `requiredFeatures`. A nullable field
+must be present even when its value is null, and an empty feature set is an
+explicit array. The selectors are the same as in earlier releases, so
+historical five-member, revision-bearing and digest-bearing values now
+receive structural refusals. Regenerate persisted E02 records from their
+original producer inputs.
+
+The standalone Rust types and validator remain at
+`shared_reference::wire_v2` and `shared_reference::validate_shared_reference_v2`.
+The draft-1 wire module and validator, both local schema copies, and all
+fourteen fixture constants were removed. Read the current schema directly
+with `filament_specification::published_file("proposals/shared-reference-2-draft/schema.json")`.
+Verification owns duplicate-key detection, selected registries, semantic
+projection and evidence binding. Its strict reader reports a mismatched
+selected role as `wrong_artifact_role` using the shared Contracts error
+vocabulary. An exact-role E02 schema failure reports `schema_violation`.
+
+The provider publishes the eleven remaining fixture files under
+`proposals/shared-reference-2-draft/fixtures/`.
+
+- `fault-model.json`, `observation.json`, `oracle.json`, `profile.json`,
+  `review-procedure.json` and `trace.json` remain historical payloads.
+  `raw-duplicate.json` supplies the strict raw-intake refusal case.
+- `adverse.json`, `review-disposition.json`, `roles.json` and
+  `semantic.json` record earlier wire cases. Use current producer output
+  for positive qualification and for live report and disposition coverage.
+- Specification retired `canonical-vectors.json`, `core.json` and
+  `core.schema.json`. The reference canonical-identity and synthetic core
+  assertions retire with them. Verification's current VP04 report schema
+  and producer route supply report evidence.
+
+## Operation catalog
 
 `checked-operation-catalog-v1.json` is the closed
 `filament.checked-operation-catalog/v1` operation vocabulary, with each operation's

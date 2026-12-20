@@ -804,22 +804,6 @@ fn option_integer_none_member_name_refuses() {
 
 #[trace("FR-001-AC-7")]
 #[test]
-fn original_shared_reference_vectors_keep_canonical_bytes_and_content_identities() {
-    use filament_verification_contracts::shared_reference::fixtures;
-    let vectors: Vec<Value> = serde_json::from_str(fixtures::CANONICAL_VECTORS).unwrap();
-    let ids = ["core", "utf16-and-number", "member-reordering"];
-    assert_eq!(vectors.len(), ids.len());
-    for (vector, id) in vectors.iter().zip(ids) {
-        assert_eq!(vector["id"], id);
-        let value: Value = serde_json::from_str(vector["input"].as_str().unwrap()).unwrap();
-        let canonical = vector["canonical"].as_str().unwrap().as_bytes();
-        let hash = format!("{:x}", Sha256::digest(canonical));
-        accepted_name(&value, canonical, &hash);
-    }
-}
-
-#[trace("FR-001-AC-7")]
-#[test]
 fn operation_catalog_canonical_bytes_round_trip_and_identity_hashes_them() {
     use filament_verification_contracts::operation_catalog::CHECKED_OPERATION_CATALOG_V1;
     let value: Value = serde_json::from_str(CHECKED_OPERATION_CATALOG_V1).unwrap();

@@ -7,8 +7,8 @@
 //! boundary consumed directly by `filament-protocol`. `filament-verification` depends on this crate
 //! and re-exports it at `contracts`, so its own internal call sites — including the internal,
 //! non-public schema definitions validated through [`validate_schema_definition`] — are
-//! unchanged. The retained shared-reference packet (schemas, fixtures, and codegen) lives in
-//! [`shared_reference`] for the same reason (VER-50).
+//! unchanged. [`shared_reference`] provides generated Rust types and structural validation
+//! for Specification's current shared-reference schema.
 //!
 //! Governing requirements: FR-001, FR-002, FR-008, FR-016, FR-022, FR-024, NFR-002, and NFR-005.
 
@@ -19,6 +19,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use filament_canonical::{Encode, Limits};
+use ix_trace_rs::implements;
 use jsonschema::{Draft, Registry, Validator};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -31,6 +32,9 @@ pub const MAX_JSON_DEPTH: usize = 128;
 /// Maximum number of items accepted in one JSON array.
 pub const MAX_ARRAY_ITEMS: usize = 100_000;
 
+/// The exact authored JSON Schema bytes used by the E02 validator.
+pub const E02_SCHEMA_BYTES: &[u8] = include_bytes!("../contracts/e02-draft-2.schema.json");
+
 /// Rust wire types generated directly from the authoritative E02 JSON Schema.
 #[allow(missing_docs, clippy::all, clippy::pedantic)]
 pub mod wire {
@@ -40,8 +44,9 @@ pub mod wire {
 /// The `format: date-time` wire type used by the generated wire types.
 pub mod timestamp;
 
-/// The retained shared-reference packet: schemas, derived wire types and fixtures (VER-50).
+/// Generated wire types and structural validation for current shared references.
 pub mod shared_reference;
+mod shared_reference_source;
 
 /// The closed `filament.checked-operation-catalog/v1` operation vocabulary, homed here.
 pub mod operation_catalog;
@@ -97,6 +102,8 @@ pub enum VerificationErrorCode {
     UnknownRequiredFeature,
     /// Shared-reference bytes are malformed or outside the selected wire schema.
     InvalidWire,
+    /// A shared reference has a different role from the strict reader's selection.
+    WrongArtifactRole,
     /// A valid reference does not match the locally selected identity or content.
     IdentityMismatch,
     /// One immutable reference identity names conflicting content in an input set.
@@ -174,6 +181,7 @@ pub enum VerificationErrorCode {
 impl VerificationErrorCode {
     /// Returns the stable wire code.
     #[must_use]
+    #[implements("FR-002-AC-7")]
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::InvalidInput => "invalid_input",
@@ -200,6 +208,7 @@ impl VerificationErrorCode {
             Self::UnsupportedReferenceVersion => "unsupported_reference_version",
             Self::UnknownRequiredFeature => "unknown_required_feature",
             Self::InvalidWire => "invalid_wire",
+            Self::WrongArtifactRole => "wrong_artifact_role",
             Self::IdentityMismatch => "identity_mismatch",
             Self::IdentityContentConflict => "identity_content_conflict",
             Self::Stale => "stale",
@@ -243,6 +252,7 @@ impl VerificationErrorCode {
 
     /// Returns every stable error code.
     #[must_use]
+    #[implements("FR-002-AC-7")]
     pub const fn all() -> &'static [Self] {
         &[
             Self::InvalidInput,
@@ -269,6 +279,7 @@ impl VerificationErrorCode {
             Self::UnsupportedReferenceVersion,
             Self::UnknownRequiredFeature,
             Self::InvalidWire,
+            Self::WrongArtifactRole,
             Self::IdentityMismatch,
             Self::IdentityContentConflict,
             Self::Stale,
@@ -750,11 +761,11 @@ fn decode<T: serde::de::DeserializeOwned>(value: Value) -> Result<T, Verificatio
     })
 }
 
+#[implements("FR-002-AC-6")]
 fn contract_schema() -> Result<&'static Value, VerificationError> {
-    match CONTRACT_SCHEMA.get_or_init(|| {
-        serde_json::from_str(include_str!("../contracts/e02-draft-2.schema.json"))
-            .map_err(|error| error.to_string())
-    }) {
+    match CONTRACT_SCHEMA
+        .get_or_init(|| serde_json::from_slice(E02_SCHEMA_BYTES).map_err(|error| error.to_string()))
+    {
         Ok(schema) => Ok(schema),
         Err(detail) => Err(VerificationError::new(
             VerificationErrorCode::SchemaViolation,
@@ -763,11 +774,11 @@ fn contract_schema() -> Result<&'static Value, VerificationError> {
     }
 }
 
+#[implements("FR-002-AC-6")]
 fn contract_validator() -> Result<&'static Validator, VerificationError> {
     match CONTRACT_VALIDATOR.get_or_init(|| {
         let schema: Value =
-            serde_json::from_str(include_str!("../contracts/e02-draft-2.schema.json"))
-                .map_err(|error| error.to_string())?;
+            serde_json::from_slice(E02_SCHEMA_BYTES).map_err(|error| error.to_string())?;
         build_contract_validator(&schema)
     }) {
         Ok(validator) => Ok(validator),
@@ -778,13 +789,12 @@ fn contract_validator() -> Result<&'static Validator, VerificationError> {
     }
 }
 
+#[implements("FR-002-AC-1", "FR-002-AC-3", "FR-002-AC-4")]
 fn build_contract_validator(schema: &Value) -> Result<Validator, String> {
-    let shared: Value = serde_json::from_str(include_str!(
-        "../contracts/shared-reference-2-draft/schema.json"
-    ))
-    .map_err(|error| error.to_string())?;
+    let shared: Value = serde_json::from_slice(shared_reference_source::schema_bytes()?)
+        .map_err(|error| error.to_string())?;
     let registry = Registry::new()
-        .add("urn:ix:shared-reference:2-draft", &shared)
+        .add(shared_reference_source::SCHEMA_ID, &shared)
         .map_err(|error| error.to_string())?
         .prepare()
         .map_err(|error| error.to_string())?;

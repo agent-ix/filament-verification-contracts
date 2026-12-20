@@ -3,35 +3,31 @@
     "max_mib": {"from":"regex","path":"src/lib.rs","pattern":"MAX_JSON_BYTES: usize = (\\d+) \\* 1024 \\* 1024"},
     "max_depth": {"from":"regex","path":"src/lib.rs","pattern":"MAX_JSON_DEPTH: usize = (\\d+);"},
     "max_items_k": {"from":"regex","path":"src/lib.rs","pattern":"MAX_ARRAY_ITEMS: usize = (\\d+)_000;"},
-    "schemas_1": {"from":"count","glob":"contracts/shared-reference-*.schema.json"},
-    "schemas_2": {"from":"count","glob":"contracts/shared-reference-2-draft/schema.json"},
-    "schemas": {"from":"sum","of":["schemas_1","schemas_2"]},
-    "fixtures": {"from":"count","glob":"fixtures/shared-reference-2-draft/*.json"},
     "operations": {"from":"json","path":"contracts/checked-operation-catalog-v1.json","pointer":"/operations","length":true}
   },
   "figures": [
     {
       "id": "hero",
       "width": 980, "height": 406,
-      "label": "filament-verification-contracts owns five shared vocabularies: the five public verification contracts with their error codes, bounded JSON intake, RFC 8785 identity, the shared-reference packet and the checked-operation catalog. The filament-verification re-exports all of it, filament-protocol uses the contracts directly, filament-contract-ir reads the catalog, and the packet is a temporary copy from filament-specification.",
+      "label": "filament-verification-contracts defines E02 and the operation catalog. It provides bounded JSON intake, RFC 8785 identity and shared-reference validation from the public filament-specification schema. Verification re-exports the contracts, Protocol uses them directly and Contract IR reads the catalog.",
       "items": [
         {"k":"rect","at":[310,0,340,366],"role":"faint","fill":false,"rx":8},
         {"k":"text","at":[322,20],"text":"FILAMENT-VERIFICATION-CONTRACTS","role":"muted","size":12},
         {"k":"box","at":[330,34,300,56],"role":"model","title":"E02 contracts","subs":["5 wire types · error codes"]},
         {"k":"box","at":[330,100,300,56],"role":"model","title":"bounded JSON","subs":["{max_mib} MiB · depth {max_depth} · {max_items_k}k items"]},
         {"k":"box","at":[330,166,300,56],"role":"model","title":"RFC 8785 identity","subs":["canonical bytes · sha256-jcs"]},
-        {"k":"box","at":[330,232,300,56],"role":"model","title":"shared-reference packet","subs":["{schemas} schemas · {fixtures} fixtures"]},
+        {"k":"box","at":[330,232,300,56],"role":"model","title":"shared-reference boundary","subs":["generated Rust · offline validation"]},
         {"k":"box","at":[330,298,300,56],"role":"model","title":"operation catalog","subs":["{operations} operations · one copy"]},
-        {"k":"box","at":[0,232,220,56],"role":"ink","title":"filament-specification","subs":["source of the copy"]},
+        {"k":"box","at":[0,232,220,56],"role":"ink","title":"filament-specification","subs":["publishes the schema"]},
         {"k":"line","points":[[220,260],[327,260]]},
-        {"k":"note","at":[8,222],"text":"data-only copy","role":"muted"},
+        {"k":"note","at":[8,222],"text":"public provider","role":"muted"},
         {"k":"line","points":[[630,62],[690,62]],"role":"model"},
-        {"k":"box","at":[693,34,287,56],"role":"ink","title":"filament-verification","subs":["re-exports all of it"]},
+        {"k":"box","at":[693,34,287,56],"role":"ink","title":"filament-verification","subs":["re-exports Contracts"]},
         {"k":"line","points":[[630,194],[690,194]],"role":"model"},
         {"k":"box","at":[693,166,287,56],"role":"ink","title":"filament-protocol","subs":["uses the contracts"]},
         {"k":"line","points":[[630,326],[690,326]],"role":"model"},
         {"k":"box","at":[693,298,287,56],"role":"ink","title":"filament-contract-ir","subs":["reads the catalog"]},
-        {"k":"legend","at":[0,400],"entries":[["model","vocabulary kept here","box"],["ink","other repository","box"]]}
+        {"k":"legend","at":[0,400],"entries":[["model","Contracts API","box"],["ink","other repository","box"]]}
       ]
     },
     {
