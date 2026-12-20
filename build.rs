@@ -27,10 +27,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("cargo:rerun-if-changed={E02_SCHEMA_PATH}");
     println!("cargo:rerun-if-changed=src/shared_reference_source.rs");
 
-    let mut shared: Value = serde_json::from_slice(shared_reference_source::schema_bytes()?)?;
+    let shared_bytes = shared_reference_source::schema_bytes()?;
+    let mut shared: Value = serde_json::from_slice(shared_bytes)?;
     strip_non_constructive_keywords(&mut shared);
     let shared: RootSchema = serde_json::from_value(shared)?;
     let out_dir = PathBuf::from(env::var_os("OUT_DIR").ok_or("OUT_DIR is missing")?);
+    // Retain the exact input to both generators for the byte-source test.
+    fs::write(out_dir.join("shared_reference_input.json"), shared_bytes)?;
     let authored_schema: Value = serde_json::from_str(&fs::read_to_string(E02_SCHEMA_PATH)?)?;
     let contract_version = authored_schema
         .pointer("/$defs/TechniqueDefinition/properties/contractVersion/const")
@@ -77,7 +80,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     type_space.add_root_schema(root)?;
 
     let e02_types = require_explicit_nulls(&type_space, &shared)?;
-    fs::write(out_dir.join("e02_contracts.rs"), format!("{constants} {e02_types}"))?;
+    fs::write(
+        out_dir.join("e02_contracts.rs"),
+        format!("{constants} {e02_types}"),
+    )?;
 
     generate_shared_reference_types(shared, &out_dir.join("shared_reference_v2.rs"))?;
     Ok(())
@@ -140,21 +146,32 @@ fn require_explicit_nulls(
             continue;
         };
         let required_nullable = object.required.iter().filter(|name| {
-            object.properties.get(*name).is_some_and(has_null_alternative)
+            object
+                .properties
+                .get(*name)
+                .is_some_and(has_null_alternative)
         });
         for name_in_schema in required_nullable {
             let struct_name = name.to_pascal_case();
             let field_name = name_in_schema.to_snake_case();
-            let field = generated.items.iter_mut().find_map(|item| match item {
-                Item::Struct(definition) if definition.ident == struct_name => definition
-                    .fields
-                    .iter_mut()
-                    .find(|field| field.ident.as_ref().is_some_and(|ident| *ident == field_name)),
-                _ => None,
-            }).ok_or_else(|| format!("generated type is missing {struct_name}.{field_name}"))?;
-            field
-                .attrs
-                .push(parse_quote!(#[serde(deserialize_with = "::serde::Deserialize::deserialize")]));
+            let field = generated
+                .items
+                .iter_mut()
+                .find_map(|item| match item {
+                    Item::Struct(definition) if definition.ident == struct_name => {
+                        definition.fields.iter_mut().find(|field| {
+                            field
+                                .ident
+                                .as_ref()
+                                .is_some_and(|ident| *ident == field_name)
+                        })
+                    }
+                    _ => None,
+                })
+                .ok_or_else(|| format!("generated type is missing {struct_name}.{field_name}"))?;
+            field.attrs.push(
+                parse_quote!(#[serde(deserialize_with = "::serde::Deserialize::deserialize")]),
+            );
         }
     }
     Ok(generated.into_token_stream().to_string())

@@ -8,62 +8,11 @@ use filament_verification_contracts::{
     contract_version, input_kinds, jcs_canonicalize, jcs_equal, jcs_sha256, parse_bounded_json,
     validate_contract, validate_resource_envelope, validate_schema_definition,
 };
-use serde_json::{Value, json};
-use sha2::Digest;
+use ix_trace_rs::trace;
+use serde_json::json;
 
-fn artifact_ref() -> Value {
-    let digest = format!(
-        "sha256:{:x}",
-        sha2::Sha256::digest(b"runtime-only test reference")
-    );
-    json!({
-        "refVersion": "ix.artifact-ref/3-draft",
-        "kind": "source",
-        "authority": "ix.test",
-        "identity": "test-run",
-        "digest": digest,
-        "wire": {"identity": "ix.test.wire", "version": "1"}
-    })
-}
-
-fn artifact_envelope() -> Value {
-    json!({
-        "wireVersion": "ix.shared-reference/2-draft",
-        "kind": "artifact",
-        "value": artifact_ref()
-    })
-}
-
-fn minimal_technique_result() -> Value {
-    let metadata: Value =
-        serde_json::from_str(include_str!("../fixtures/e02-draft-2/result-metadata.json"))
-            .expect("result metadata fixture is JSON");
-    json!({
-        "contractVersion": "filament-verification/e02-draft-2",
-        "kind": "TechniqueResult",
-        "resultId": "assigned-result-1",
-        "planId": "plan-1",
-        "taskId": "task-1",
-        "runRef": artifact_envelope(),
-        "techniqueId": "technique-1",
-        "producedAt": "2026-01-01T00:00:00Z",
-        "propertyRef": artifact_envelope(),
-        "subjectRefs": [],
-        "profile": "profile-1",
-        "bindingRefs": [],
-        "dependencyClosure": "closure-1",
-        "executionScope": {},
-        "execution": {"status": "completed"},
-        "logical": {"outcome": "unknown"},
-        "activation": {"status": "activated"},
-        "participation": {"status": "complete"},
-        "assumptions": [],
-        "adequacy": {"status": "adequate"},
-        "provenance": metadata["provenance"].clone(),
-        "nativeArtifacts": [metadata["nativeArtifact"].clone()],
-        "oracleContributions": []
-    })
-}
+mod common;
+use common::minimal_technique_result;
 
 fn minimal_tool_capability() -> serde_json::Value {
     json!({
@@ -190,12 +139,13 @@ fn every_verification_error_code_round_trips_through_its_stable_string() {
     }
 }
 
-/// `SharedArtifactEnvelope.value` is a `$ref` into the externally retained
+/// `SharedArtifactEnvelope.value` is a `$ref` into Specification's
 /// `urn:ix:shared-reference:2-draft` schema, resolved at build time (typify codegen, via
 /// `wire::SharedArtifactEnvelope`) and independently at runtime through the
 /// `jsonschema::Registry` this crate builds in `build_contract_validator`. An empty envelope
 /// must fail on the *external* schema's own required properties, proving the registry
-/// resolved the cross-schema reference rather than treating it as opaque or absent.
+/// resolved the cross-schema reference.
+#[trace("FR-002-AC-3")]
 #[test]
 fn shared_artifact_envelope_resolves_the_external_shared_reference_registry() {
     let value = json!({

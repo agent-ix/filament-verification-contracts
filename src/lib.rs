@@ -756,9 +756,9 @@ fn decode<T: serde::de::DeserializeOwned>(value: Value) -> Result<T, Verificatio
 }
 
 fn contract_schema() -> Result<&'static Value, VerificationError> {
-    match CONTRACT_SCHEMA.get_or_init(|| {
-        serde_json::from_slice(E02_SCHEMA_BYTES).map_err(|error| error.to_string())
-    }) {
+    match CONTRACT_SCHEMA
+        .get_or_init(|| serde_json::from_slice(E02_SCHEMA_BYTES).map_err(|error| error.to_string()))
+    {
         Ok(schema) => Ok(schema),
         Err(detail) => Err(VerificationError::new(
             VerificationErrorCode::SchemaViolation,

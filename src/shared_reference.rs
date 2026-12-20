@@ -56,3 +56,23 @@ fn validator() -> Result<&'static Validator, VerificationError> {
         )),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use ix_trace_rs::trace;
+
+    use super::shared_reference_source;
+
+    #[trace("FR-002-AC-1")]
+    #[test]
+    fn codegen_and_runtime_use_the_published_schema_bytes() {
+        let published = filament_specification::published_file(
+            "proposals/shared-reference-2-draft/schema.json",
+        )
+        .expect("Specification publishes the current schema");
+        let codegen = include_bytes!(concat!(env!("OUT_DIR"), "/shared_reference_input.json"));
+        let runtime = shared_reference_source::schema_bytes().expect("runtime schema source");
+        assert_eq!(codegen, published);
+        assert_eq!(runtime, published);
+    }
+}
