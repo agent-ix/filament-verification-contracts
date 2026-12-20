@@ -11,6 +11,10 @@ relationships:
     type: depends_on
   - target: ix://agent-ix/filament-specification/FR-660
     type: depends_on
+  - target: ix://agent-ix/filament-verification/FR-016
+    type: traces_to
+  - target: ix://agent-ix/filament-verification/FR-024
+    type: traces_to
 ---
 # FR-002: Resolve the current shared-reference schema from Specification
 
@@ -29,7 +33,9 @@ standalone, E02 root or named E02 definition validation.
 ## Outputs
 
 Schema-derived current shared-reference and E02 Rust types. Structural
-validation returns success or a typed refusal with validation detail.
+validation returns success or a typed refusal with validation detail. The
+public Rust interface exposes the authored E02 schema bytes and the stable
+strict-reader role refusal code.
 
 ## Behavior
 
@@ -53,6 +59,11 @@ validation returns success or a typed refusal with validation detail.
 - Structural validation acts on decoded values. The downstream strict
   reader owns raw duplicate detection before dispatch, supported registries,
   semantic projection and reference-to-artifact binding.
+- Contracts SHALL export the exact authored E02 schema bytes used by its
+  root and named-definition validators. Verification uses these bytes for
+  its Engineering Assurance response binding.
+- Contracts SHALL provide the stable `wrong_artifact_role` error code for
+  Verification's strict reader to report a mismatch with its selected role.
 - The current release ships one generated shared-reference version and
   one standalone validator. The former schema files, fixture snapshot
   and fixture constants retire from Contracts. Consumers obtain fixture
@@ -67,8 +78,12 @@ validation returns success or a typed refusal with validation detail.
 | FR-002-AC-3 | Populated E02 roots and named definitions validate through the offline registry. A substituted nonempty role passes the base ArtifactRef shape and is refused at an E02 use site selecting a distinct role. | Test |
 | FR-002-AC-4 | Former current-selector five-member, revision-bearing or digest-bearing references refuse in standalone and E02 structural validation. Draft-1 envelope forms refuse at the standalone boundary. | Test |
 | FR-002-AC-5 | Inspection of the source diff and released package confirms removal of the shared-reference schema copies and former fixture packet. Inspection of the public API confirms removal of the draft-1 Rust surface and former fixture exports and identifies the current access paths. | Inspection |
+| FR-002-AC-6 | The public E02 byte export equals the exact authored E02 schema consumed by the root and named-definition validators. | Test |
+| FR-002-AC-7 | The shared error vocabulary enumerates `WrongArtifactRole` and round trips it with the literal wire code `wrong_artifact_role`. | Test |
 
 ## Dependencies
 
 - Specification owns [reader selection](ix://agent-ix/filament-specification/FR-014), [ArtifactRef](ix://agent-ix/filament-specification/FR-493), [SemanticRef](ix://agent-ix/filament-specification/FR-494) and [byte publication](ix://agent-ix/filament-specification/FR-660).
 - [IT-001](../integration/IT-001-qualify-provider-schema-consumption.md) checks both generated paths and runtime validation.
+- The E02 export supports Verification's exact execution binding in FR-024-AC-3. [Verification FR-024](ix://agent-ix/filament-verification/FR-024)
+- The shared error code supports Verification's strict role check in FR-016-AC-5. [Verification FR-016](ix://agent-ix/filament-verification/FR-016)
