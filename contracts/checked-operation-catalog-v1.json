@@ -1,6 +1,6 @@
 {
   "version": "filament.checked-operation-catalog/v1",
-  "families": ["boolean", "integer", "rational", "decimal", "float32", "float64", "text", "string", "uuid", "timestamp", "clock_reference", "bytes", "json_object", "enum", "ordered_enum", "quantity", "option", "record", "tuple", "union", "sequence", "set", "bag", "ordered_set", "reference", "step_identity", "object", "function", "population", "aggregate", "binder", "clause", "temporal"],
+  "families": ["boolean", "integer", "rational", "decimal", "float32", "float64", "text", "string", "uuid", "timestamp", "clock_reference", "bytes", "json_object", "enum", "ordered_enum", "quantity", "option", "record", "tuple", "union", "sequence", "set", "bag", "ordered_set", "map", "reference", "step_identity", "object", "function", "population", "aggregate", "binder", "clause", "temporal"],
   "groups": {
     "any_value": ["boolean", "integer", "rational", "decimal", "float32", "float64", "text", "string", "uuid", "timestamp", "clock_reference", "bytes", "json_object", "enum", "ordered_enum", "quantity", "option", "record", "tuple", "union", "sequence", "set", "bag", "ordered_set", "reference", "step_identity"],
     "any_term": ["boolean", "integer", "rational", "decimal", "float32", "float64", "text", "string", "uuid", "timestamp", "clock_reference", "bytes", "json_object", "enum", "ordered_enum", "quantity", "option", "record", "tuple", "union", "sequence", "set", "bag", "ordered_set", "reference", "step_identity", "function", "population", "aggregate", "binder", "clause", "temporal"],
@@ -8,6 +8,7 @@
     "rational_promotable": ["integer", "rational"],
     "ieee_float": ["float32", "float64"],
     "collection_kind": ["sequence", "set", "bag", "ordered_set"],
+    "collection_or_map": ["sequence", "set", "bag", "ordered_set", "map"],
     "structural_kind": ["option", "record", "tuple", "union", "sequence", "set", "bag", "ordered_set"],
     "enum_kind": ["enum", "ordered_enum"],
     "field_owner": ["record", "object"],
@@ -216,8 +217,8 @@
     {"identity": "filament.op.collection.sum.float64", "operator": "collection", "operands": ["collection_kind", "binder"], "rest": null, "result": "member", "laws": ["ieee_profile"], "mode": "rounding", "member": "type_argument", "constraints": [{"kind": "member_family", "operands": [], "family": "float64"}, {"kind": "bound_family", "operands": [1], "family": "float64"}], "leaves": null},
     {"identity": "filament.op.collection.sum.quantity", "operator": "collection", "operands": ["collection_kind", "binder"], "rest": null, "result": "member", "laws": [], "mode": "rounding", "member": "type_argument", "constraints": [{"kind": "member_family", "operands": [], "family": "quantity"}, {"kind": "bound_is_member", "operands": [1], "family": null}], "leaves": null},
     {"identity": "filament.op.collection.sum.carried_quantity", "operator": "collection", "operands": ["collection_kind", "binder"], "rest": null, "result": "member", "laws": [], "mode": "rounding", "member": "type_argument", "constraints": [{"kind": "member_family", "operands": [], "family": "quantity"}, {"kind": "carried_member", "operands": [], "family": null}, {"kind": "bound_is_member", "operands": [1], "family": null}], "leaves": null},
-    {"identity": "filament.op.collection.size", "operator": "collection", "operands": ["collection_kind"], "rest": null, "result": "member", "laws": [], "mode": null, "member": "type_argument", "constraints": [{"kind": "member_family", "operands": [], "family": "integer"}], "leaves": null},
-    {"identity": "filament.op.collection.contains", "operator": "collection", "operands": ["collection_kind", "any_value"], "rest": null, "result": "boolean", "laws": [], "mode": null, "member": null, "constraints": [{"kind": "inner_type", "operands": [0, 1], "family": null}], "leaves": "inner:0"},
+    {"identity": "filament.op.collection.size", "operator": "collection", "operands": ["collection_or_map"], "rest": null, "result": "member", "laws": [], "mode": null, "member": "type_argument", "constraints": [{"kind": "member_family", "operands": [], "family": "integer"}], "leaves": null},
+    {"identity": "filament.op.collection.contains", "operator": "collection", "operands": ["collection_or_map", "any_value"], "rest": null, "result": "boolean", "laws": [], "mode": null, "member": null, "constraints": [{"kind": "inner_type", "operands": [0, 1], "family": null}], "leaves": "inner:0"},
     {"identity": "filament.op.collection.forall", "operator": "quantify", "operands": ["collection_kind", "binder"], "rest": null, "result": "boolean", "laws": [], "mode": null, "member": null, "constraints": [{"kind": "bound_family", "operands": [1], "family": "boolean"}], "leaves": null},
     {"identity": "filament.op.collection.exists", "operator": "quantify", "operands": ["collection_kind", "binder"], "rest": null, "result": "boolean", "laws": [], "mode": null, "member": null, "constraints": [{"kind": "bound_family", "operands": [1], "family": "boolean"}], "leaves": null},
     {"identity": "filament.op.collection.convert", "operator": "convert", "operands": ["collection_kind"], "rest": null, "result": "member", "laws": [], "mode": null, "member": "type_argument", "constraints": [{"kind": "member_family", "operands": [], "family": "collection_kind"}], "leaves": "result_inner"},
